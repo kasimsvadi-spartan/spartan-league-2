@@ -33,16 +33,18 @@ export function Results({ data }) {
               <div className="flex items-center justify-between mt-1.5">
                 <div className="text-sm space-y-1">
                   <div className="flex items-center gap-2">
-                    <TeamPill team={a} muted={m.result.winner !== a.id} />
+                    <TeamPill team={a} muted={!m.result.tie && m.result.winner !== a.id} />
                     <span className="display text-base">{m.result.teamAScore ?? '—'}{m.result.teamAOvers != null && <span className="text-xs" style={{ color: 'var(--muted2)' }}> ({m.result.teamAOvers} ov)</span>}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <TeamPill team={b} muted={m.result.winner !== b.id} />
+                    <TeamPill team={b} muted={!m.result.tie && m.result.winner !== b.id} />
                     <span className="display text-base">{m.result.teamBScore ?? '—'}{m.result.teamBOvers != null && <span className="text-xs" style={{ color: 'var(--muted2)' }}> ({m.result.teamBOvers} ov)</span>}</span>
                   </div>
                 </div>
                 <div className="text-right text-xs" style={{ color: 'var(--muted)' }}>
-                  <p className="font-medium" style={{ color: 'var(--green)' }}>{teamById(m.result.winner)?.name} won</p>
+                  {m.result.tie
+                    ? <p className="font-medium" style={{ color: 'var(--gold)' }}>Match tied — points split</p>
+                    : <p className="font-medium" style={{ color: 'var(--green)' }}>{teamById(m.result.winner)?.name} won</p>}
                   {m.result.walkover && <p>without batting — opponent's net total went negative</p>}
                   {info?.type === 'runs' && <p>by {info.margin} runs {info.bonus > 0 && `(+${info.bonus} bonus)`}</p>}
                   {info?.type === 'chase' && info.overs != null && <p>chased in {info.overs} ov {info.bonus > 0 && `(+${info.bonus} bonus)`}</p>}

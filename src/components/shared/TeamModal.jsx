@@ -12,7 +12,7 @@ export function TeamModal({ data, row, rank, onClose }) {
 
   // Match record. Abandoned slots are skipped — their matches are discarded, same as the
   // points table. A walkover has no second-innings score, so runs only count where both exist.
-  let played = 0, won = 0, lost = 0, runsFor = 0, runsAgainst = 0
+  let played = 0, won = 0, lost = 0, tied = 0, runsFor = 0, runsAgainst = 0
   const results = []
   data.slots.forEach((slot) => {
     if (slot.abandonment) return
@@ -28,9 +28,10 @@ export function TeamModal({ data, row, rank, onClose }) {
       const oppNet = isA ? r.netScoreB : r.netScoreA
       played++
       if (win) won++
+      else if (r.tie) tied++
       else lost++
       if (myScore != null && oppScore != null) { runsFor += myScore; runsAgainst += oppScore }
-      results.push({ id: m.id, date: slot.date || '', win, myScore: myNet ?? myScore, oppScore: oppNet ?? oppScore, opp, walkover: !!r.walkover, bonus: !!r.bonusRunsApplied })
+      results.push({ id: m.id, date: slot.date || '', win, tie: !!r.tie, myScore: myNet ?? myScore, oppScore: oppNet ?? oppScore, opp, walkover: !!r.walkover, bonus: !!r.bonusRunsApplied })
     })
   })
   results.sort((a, b) => b.date.localeCompare(a.date))
@@ -75,7 +76,7 @@ export function TeamModal({ data, row, rank, onClose }) {
           <p className="text-xs uppercase tracking-wide mb-1.5" style={{ color: 'var(--muted)' }}>Matches · {played} played</p>
           <div className="grid grid-cols-3 gap-2">
             <StatBox label="Won" value={won} />
-            <StatBox label="Lost" value={lost} />
+            <StatBox label={tied ? `Lost · ${tied} tied` : 'Lost'} value={lost} />
             <StatBox label="Runs for/against" value={played ? `${runsFor}/${runsAgainst}` : null} />
           </div>
           {results.length > 0 && (
@@ -83,7 +84,7 @@ export function TeamModal({ data, row, rank, onClose }) {
               {results.slice(0, 5).map((r) => (
                 <div key={r.id} className="flex items-center justify-between text-xs px-2.5 py-1.5 rounded" style={{ background: 'var(--ink)' }}>
                   <span className="flex items-center gap-2">
-                    <span className="font-semibold" style={{ color: r.win ? 'var(--green)' : 'var(--red)' }}>{r.win ? 'W' : 'L'}</span>
+                    <span className="font-semibold" style={{ color: r.tie ? 'var(--muted)' : r.win ? 'var(--green)' : 'var(--red)' }}>{r.tie ? 'T' : r.win ? 'W' : 'L'}</span>
                     <span>vs {r.opp ? r.opp.name : '—'}</span>
                   </span>
                   <span style={{ color: 'var(--muted)' }}>{r.walkover ? 'no chase needed' : `${r.myScore} - ${r.oppScore}${r.bonus ? ' (incl. bonus runs)' : ''}`}</span>

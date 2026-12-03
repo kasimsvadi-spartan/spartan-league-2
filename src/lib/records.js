@@ -42,6 +42,7 @@ export function computeRecords(data) {
       if (highestTotal == null || score > highestTotal.value) highestTotal = { value: score, team: teamById(tid), label: slot.date, slot }
       if (lowestTotal == null || score < lowestTotal.value) lowestTotal = { value: score, team: teamById(tid), label: slot.date, slot }
     })
+    if (!winner) return // a tied match has no chase or defence to record
     const winnerScore = winner === teamA ? teamAScore : teamBScore
     const winnerBattedFirst = battingFirst === winner
     if (winnerBattedFirst) {

@@ -22,6 +22,8 @@ export function ResultModal({ data, persist, slotId, matchId, teamA, teamB, slot
   // The automatic advantage follows the rulebook, but the admin can override it by hand for
   // the knockout matches (e.g. when the league's own ruling differs from the automatic one).
   // A manual setting replaces the automatic one entirely: who gets it, and how many runs.
+  // Only knockout matches are decided by a super over; a tied league/series match is a tie.
+  const knockout = ['qualifier1', 'eliminator', 'final'].includes(matchType)
   const canOverride = ['qualifier1', 'eliminator', 'final'].includes(matchType)
   const [manual, setManual] = useState(
     existing && existing.advantageManual
@@ -42,6 +44,8 @@ export function ResultModal({ data, persist, slotId, matchId, teamA, teamB, slot
   const firstGrossNum = firstScoreRaw === '' ? null : Number(firstScoreRaw)
   const firstNet = firstGrossNum == null ? null : firstGrossNum + bonusAdj
   const isWalkover = firstNet != null && firstNet < 0
+  const secondScoreText = secondId === teamA.id ? scoreA : scoreB
+  const levelNow = !isWalkover && firstNet != null && secondScoreText !== '' && firstNet === Number(secondScoreText)
 
   function save() {
     setErr('')
@@ -74,7 +78,10 @@ export function ResultModal({ data, persist, slotId, matchId, teamA, teamB, slot
       const secondNet = secondGross
 
       let winnerId, superOver = null
-      if (firstNet === secondNet) {
+      const isTie = firstNet === secondNet && !knockout
+      if (isTie) {
+        winnerId = null
+      } else if (firstNet === secondNet) {
         if (!useSuperOver) { setErr("Scores are level — tick 'Super Over' below to decide a winner."); return }
         const soA = Number(soScoreA), soB = Number(soScoreB)
         if (soScoreA === '' || soScoreB === '' || soA === soB) { setErr('Enter two different Super Over scores.'); return }
@@ -90,7 +97,7 @@ export function ResultModal({ data, persist, slotId, matchId, teamA, teamB, slot
         teamBScore: firstId === teamB.id ? firstGrossNum : secondGross,
         teamAOvers: firstId === teamA.id ? firstOvers : secondOvers,
         teamBOvers: firstId === teamB.id ? firstOvers : secondOvers,
-        battingFirst, winner: winnerId,
+        battingFirst, winner: winnerId, tie: isTie,
         matchOvers: shortened ? Number(matchOvers) || 7 : 7,
         superOver, walkover: false,
         advantageTeamId: advantage.teamId, advantageAmount: advantage.amount, advantageManual: !!manual, bonusRunsApplied: bonusAdj,
@@ -224,7 +231,10 @@ export function ResultModal({ data, persist, slotId, matchId, teamA, teamB, slot
         )}
         <p className="text-[11px] mb-3" style={{ color: 'var(--muted2)' }}>{shortened ? 'No margin bonus will be awarded for this match.' : 'Full 7-over match — margin bonus applies as usual.'}</p>
 
-        {!isWalkover && (
+        {levelNow && !knockout && (
+          <p className="text-xs mb-2" style={{ color: 'var(--gold)' }}>Scores are level — this will be saved as a tied match and the points split. (Super overs are for knockout matches only.)</p>
+        )}
+        {!isWalkover && knockout && (
           <>
             <label className="flex items-center gap-2 text-sm mb-2">
               <input type="checkbox" checked={useSuperOver} onChange={(e) => setUseSuperOver(e.target.checked)} style={{ accentColor: 'var(--gold)' }} />

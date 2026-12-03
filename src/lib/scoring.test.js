@@ -402,3 +402,30 @@ describe('Final Slot 1st-place bonus: any match except the Final', () => {
     expect(inningsForMatch(r)).toEqual({ T1: { runs: -4, overs: 6.2 }, T2: { runs: 6, overs: 1 } })
   })
 })
+
+describe('Tied round-robin match (no super over outside knockouts)', () => {
+  const m = (type, a, b, winner, sa, sb, tie = false) => ({ type, result: { teamA: a, teamB: b, teamAScore: sa, teamBScore: sb, teamAOvers: 7, teamBOvers: 7, battingFirst: a, winner, tie, matchOvers: 7, netScoreA: sa, netScoreB: sb } })
+  const slot = {
+    teamIds: ['A', 'B', 'C'],
+    matches: [m('league1', 'A', 'B', null, 80, 80, true), m('league2', 'B', 'C', 'B', 90, 60), m('league3', 'A', 'C', 'A', 90, 70), { type: 'qualifier1' }, { type: 'eliminator' }, { type: 'final' }],
+  }
+
+  it('splits the win half each and still seeds the slot', () => {
+    const { wins, standings } = resolveSlot(slot)
+    expect(wins).toEqual({ A: 1.5, B: 1.5, C: 0 })
+    expect(standings[2]).toBe('C')
+  })
+
+  it('earns no margin bonus or penalty and counts toward NRR', () => {
+    expect(marginBonusForResult(slot.matches[0].result)).toBeNull()
+    const byId = Object.fromEntries(computePointsTable({ teams: [{ id: 'A' }, { id: 'B' }, { id: 'C' }], slots: [{ ...slot, id: 's', slotType: 'League' }] }).map((r) => [r.team.id, r]))
+    expect(byId.A.marginBonusAgainst + byId.B.marginBonusFor).toBeGreaterThanOrEqual(0)
+    expect(Number.isFinite(byId.A.nrr)).toBe(true)
+  })
+
+  it('does not count as a head-to-head win for anyone', () => {
+    const grid = computeHeadToHead({ teams: [{ id: 'A' }, { id: 'B' }, { id: 'C' }], slots: [{ id: 's', teamIds: ['A', 'B', 'C'], matches: [slot.matches[0]] }] })
+    expect(grid.A.B).toEqual({ wins: 0, losses: 0 })
+    expect(grid.B.A).toEqual({ wins: 0, losses: 0 })
+  })
+})

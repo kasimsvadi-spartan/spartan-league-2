@@ -149,7 +149,12 @@ export function resolveSlot(slot) {
   league.forEach((m) => {
     if (!m || !m.result) return
     leagueResults.push(m.result)
-    if (wins[m.result.winner] != null) wins[m.result.winner]++
+    if (m.result.winner) {
+      if (wins[m.result.winner] != null) wins[m.result.winner]++
+    } else if (m.result.tie) {
+      // A tied round-robin match splits the win (rulebook: "points are split").
+      ;[m.result.teamA, m.result.teamB].forEach((id) => { if (wins[id] != null) wins[id] += 0.5 })
+    }
   })
   const leagueComplete = league.every((m) => m && m.result)
   const slotNRR = computeNRR(leagueResults)
@@ -539,6 +544,7 @@ export function computeHeadToHead(data) {
     slot.matches.forEach((m) => {
       if (!m.result) return
       const { teamA, teamB, winner } = m.result
+      if (!winner) return // a tie is nobody's win
       const loser = winner === teamA ? teamB : teamA
       if (grid[winner] && grid[winner][loser]) grid[winner][loser].wins++
       if (grid[loser] && grid[loser][winner]) grid[loser][winner].losses++

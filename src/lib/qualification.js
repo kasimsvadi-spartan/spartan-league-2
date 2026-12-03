@@ -66,6 +66,7 @@ function matchRecord(data) {
         if (!rec[id]) return
         rec[id].played++
         if (r.winner === id) rec[id].won++
+        else if (r.tie) rec[id].won += 0.5
       })
     })
   })
