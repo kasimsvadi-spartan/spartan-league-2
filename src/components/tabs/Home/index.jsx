@@ -63,7 +63,8 @@ export function Home({ data, persist, isAdmin, setTab }) {
 
       {finalSlot && <SlotFavorite data={data} slot={finalSlot} />}
 
-      <SpartanOfSlot data={data} />
+      {/* Final week and after, Home is about the Final only; this returns when a new season starts. */}
+      {!champion && !finalSlot && <SpartanOfSlot data={data} />}
 
       {champion && <ChampionsShowcase data={data} champion={champion} />}
 
@@ -82,7 +83,7 @@ export function Home({ data, persist, isAdmin, setTab }) {
         </Card>
       )}
 
-      {!champion && leaders.some((l) => l.p) && (
+      {!champion && !finalSlot && leaders.some((l) => l.p) && (
         <div>
           <p className="text-[10px] uppercase tracking-[0.2em] mb-2" style={{ color: 'var(--muted)' }}>Tournament Leaders</p>
           <div className="grid grid-cols-2 gap-2">
@@ -150,7 +151,7 @@ export function Home({ data, persist, isAdmin, setTab }) {
         </div>
       )}
 
-      <div>
+      {!finalSlot && <div>
         <div className="flex items-center justify-between mb-2">
           <SectionTitle icon={ListOrdered}>Latest Result</SectionTitle>
           <button onClick={() => setTab('results')} className="text-xs" style={{ color: 'var(--gold)' }}>All results →</button>
@@ -167,7 +168,7 @@ export function Home({ data, persist, isAdmin, setTab }) {
         ) : (
           <Empty title="No results yet" body="Results will appear here once entered." />
         )}
-      </div>
+      </div>}
     </div>
   )
 }

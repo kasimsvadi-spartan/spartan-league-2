@@ -53,7 +53,8 @@ export function GrandFinalHero({ data, slot, players, setTab }) {
   const played = slot.matches.filter((m) => m.result)
 
   const stars = (team) => {
-    const mine = players.filter((p) => p.team && p.team.id === team.id)
+    // The captain already has the big portrait, so the two stars are two other players.
+    const mine = players.filter((p) => p.team && p.team.id === team.id && normName(p.name) !== normName(team.captain))
     return [...sortMvp(mine.filter((p) => p.mvp)), ...sortBatting(mine.filter((p) => !p.mvp && p.batting))].slice(0, 2)
   }
   const photo = (p, team) => {
@@ -75,10 +76,20 @@ export function GrandFinalHero({ data, slot, players, setTab }) {
 
       {!played.length && <BigCountdown slot={slot} />}
 
-      <div className="grid grid-cols-3 gap-2 mt-5">
+      <p className="text-[10px] uppercase tracking-[0.3em] mt-5 mb-2" style={{ color: 'var(--gold)' }}>Battle of the captains</p>
+      <div className="grid grid-cols-3 gap-2">
         {finalists.map((team) => (
           <div key={team.id} className="rounded-lg px-1 py-3 flex flex-col items-center" style={{ background: `linear-gradient(180deg, ${team.color}40, var(--ink) 75%)`, border: `1px solid ${team.color}80` }}>
-            <TeamLogo team={team} size={60} />
+            {team.captain ? (
+              <>
+                <div className="relative">
+                  <PlayerAvatar player={{ name: team.captain, photoUrl: photo({ name: team.captain }, team) }} team={team} size={84} />
+                  <span className="absolute -bottom-1 -right-2"><TeamLogo team={team} size={32} /></span>
+                </div>
+                <p className="text-xs font-bold mt-2 leading-tight">{team.captain}</p>
+                <p className="text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--gold)' }}>Captain</p>
+              </>
+            ) : <TeamLogo team={team} size={60} />}
             <p className="text-sm font-semibold mt-2 leading-tight">{team.name}</p>
             <p className="text-[10px] mt-1" style={{ color: 'var(--muted)' }}>{rankOf(team.id) <= 2 ? `${ordinal(rankOf(team.id))} in league` : 'Semi-Final winner'}</p>
             <div className="mt-2 space-y-1.5">
