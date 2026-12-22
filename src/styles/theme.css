@@ -84,3 +84,13 @@ input[type='file'] { color: var(--muted); font-size: 12px; }
 
 a { color: inherit; }
 button { font-family: inherit; }
+
+/* Grand Final banner glow and the live-stream dot */
+.final-hero { animation: final-glow 2.8s ease-in-out infinite; }
+@keyframes final-glow {
+  0%, 100% { box-shadow: 0 0 10px rgba(239, 193, 58, 0.2); }
+  50% { box-shadow: 0 0 28px rgba(239, 193, 58, 0.5); }
+}
+.live-dot { animation: live-blink 1.2s ease-in-out infinite; }
+@keyframes live-blink { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .final-hero, .live-dot { animation: none; } }

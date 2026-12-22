@@ -15,6 +15,8 @@ import { LiveScorecard } from './LiveScorecard'
 import { SpartanOfSlot } from './SpartanOfSlot'
 import { ChampionsShowcase } from './ChampionsShowcase'
 import { LeaderBackground } from './LeaderBackground'
+import { LiveStream } from './LiveStream'
+import { GrandFinalHero } from './GrandFinalHero'
 
 export function Home({ data, persist, isAdmin, setTab }) {
   const table = computePointsTable(data)
@@ -32,6 +34,8 @@ export function Home({ data, persist, isAdmin, setTab }) {
   const topRuns = sortBatting(players.filter((p) => p.batting))[0]
   const topWickets = sortBowling(players.filter((p) => p.bowling))[0]
   const champion = computeChampion(data)
+  // Stays up through the Final itself, unlike "Next Slot", until a champion is decided.
+  const finalSlot = !champion && data.slots.find((s) => s.slotType === 'Final' && !s.abandonment && s.teamIds.length === 3)
 
   const leaderPhoto = (p) => {
     const sq = p.team ? p.team.players.find((sp) => normName(sp.name) === normName(p.name)) : null
@@ -51,13 +55,19 @@ export function Home({ data, persist, isAdmin, setTab }) {
 
       <Announcements data={data} persist={persist} isAdmin={isAdmin} />
 
+      {finalSlot && <GrandFinalHero data={data} slot={finalSlot} players={players} setTab={setTab} />}
+
+      <LiveStream data={data} persist={persist} isAdmin={isAdmin} finalAhead={!!finalSlot} finished={!!champion} />
+
       <LiveScorecard data={data} persist={persist} isAdmin={isAdmin} />
+
+      {finalSlot && <SlotFavorite data={data} slot={finalSlot} />}
 
       <SpartanOfSlot data={data} />
 
       {champion && <ChampionsShowcase data={data} champion={champion} />}
 
-      {!champion && (
+      {!champion && !finalSlot && (
         <Card className="text-center py-6">
           <p className="text-[10px] uppercase tracking-[0.25em] flex items-center justify-center gap-1" style={{ color: 'var(--muted)' }}><Flame size={11} color="var(--gold)" /> League Leader</p>
           {leader && leader.total > 0 ? (
@@ -99,7 +109,7 @@ export function Home({ data, persist, isAdmin, setTab }) {
         </div>
       )}
 
-      {!champion && (
+      {!champion && !finalSlot && (
         <div>
           <div className="flex items-center justify-between mb-2">
             <SectionTitle icon={CalendarDays}>Next Slot</SectionTitle>
