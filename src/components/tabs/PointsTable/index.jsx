@@ -40,7 +40,7 @@ export function PointsTable({ data }) {
         ))}
       </div>
       <p className="text-[11px] mt-3 mb-1" style={{ color: 'var(--faint)' }}>Tap a team for its full stats.</p>
-      <p className="text-[11px] mb-5" style={{ color: 'var(--muted2)' }}>Slot pts: 4 for slot winner, 2 for runner-up, 0 for 3rd, plus 1 for finishing a slot on time with every match full length. Margin bonus (full 7-over matches): +1 for a 30+ run win or chasing in ≤4 overs; +2 for a 60+ run win or chasing in ≤2 overs — subtracted from the opponent as negative points. An abandoned slot's 6 points are split by who was willing to play. Ties on points are broken by league-stage Net Run Rate.</p>
+      <p className="text-[11px] mb-5" style={{ color: 'var(--muted2)' }}>League stage only — Semi-Final and Final results don't change this table. Slot pts: 4 for slot winner, 2 for runner-up, 0 for 3rd, plus 1 for finishing a slot on time with every match full length. Margin bonus (full 7-over matches): +1 for a 30+ run win or chasing in ≤4 overs; +2 for a 60+ run win or chasing in ≤2 overs — subtracted from the opponent as negative points. An abandoned slot's 6 points are split by who was willing to play. Ties on points are broken by league-stage Net Run Rate.</p>
 
       {progression.length >= 2 && (
         <div>

@@ -429,3 +429,19 @@ describe('Tied round-robin match (no super over outside knockouts)', () => {
     expect(grid.B.A).toEqual({ wins: 0, losses: 0 })
   })
 })
+
+describe('Points table is the league stage only', () => {
+  const teams = [{ id: 'A' }, { id: 'B' }, { id: 'C' }]
+  const res = (a, b, winner) => ({ teamA: a, teamB: b, winner, teamAScore: 150, teamBScore: 60, teamAOvers: 7, teamBOvers: 7, battingFirst: a, matchOvers: 7 })
+  const knockout = (slotType) => ({
+    id: slotType, slotType, teamIds: ['A', 'B', 'C'], finishedOnTime: true,
+    matches: [['league1', 'A', 'B'], ['league2', 'B', 'C'], ['league3', 'A', 'C'], ['qualifier1', 'A', 'B'], ['eliminator', 'B', 'C'], ['final', 'A', 'B']]
+      .map(([type, a, b]) => ({ type, result: res(a, b, a) })),
+  })
+
+  it('ignores Semi-Final and Final slots entirely', () => {
+    computePointsTable({ teams, slots: [knockout('Semi-Final'), knockout('Final')] }).forEach((r) => {
+      expect([r.total, r.placement, r.marginBonusFor, r.marginBonusAgainst, r.punctuality, r.slotsPlayed, r.nrr]).toEqual([0, 0, 0, 0, 0, 0, 0])
+    })
+  })
+})

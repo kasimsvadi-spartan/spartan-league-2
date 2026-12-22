@@ -453,11 +453,17 @@ export function marginBonusForResult(result) {
   return bonus > 0 ? { winner, loser, bonus } : null
 }
 
+// The points table is the league stage only. The Semi-Final and Final are knockouts that
+// the table decides entry to, so their slot points, margins, time bonus and NRR never add to it.
+export function isLeagueSlot(slot) {
+  return (slot.slotType || 'League') === 'League'
+}
+
 export function computePointsTable(data) {
   const table = {}
   data.teams.forEach((t) => (table[t.id] = { placement: 0, marginBonusFor: 0, marginBonusAgainst: 0, punctuality: 0, wins: 0, runnerUp: 0, third: 0, slotsPlayed: 0 }))
   const allLeagueResults = []
-  data.slots.forEach((slot) => {
+  data.slots.filter(isLeagueSlot).forEach((slot) => {
     if (slot.abandonment) {
       // Section 10 "Abandoned slots": the whole slot carries 6 points total, split by who
       // was willing to play — any matches completed before the abandonment are discarded,
@@ -506,7 +512,7 @@ export function computePointsTable(data) {
 }
 
 export function computeLeagueStandings(data) {
-  const leagueSlots = data.slots.filter((s) => (s.slotType || 'League') === 'League')
+  const leagueSlots = data.slots.filter(isLeagueSlot)
   const table = computePointsTable({ ...data, slots: leagueSlots })
   // An abandoned slot is a resolved outcome too (its points are locked in) — it must count
   // toward "the league stage is complete", or a single abandoned slot would permanently
@@ -525,7 +531,7 @@ export function computeChampion(data) {
 
 // Cumulative points/NRR for every team after each completed slot, in chronological order — for the progress chart.
 export function computeProgressionData(data) {
-  const completed = [...data.slots].filter(isSlotComplete).sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+  const completed = data.slots.filter((s) => isLeagueSlot(s) && isSlotComplete(s)).sort((a, b) => (a.date || '').localeCompare(b.date || ''))
   if (completed.length < 2) return []
   return completed.map((_, i) => {
     const upToHere = { ...data, slots: completed.slice(0, i + 1) }
