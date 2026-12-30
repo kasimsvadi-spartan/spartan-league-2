@@ -1,4 +1,4 @@
-import { findTeamByName } from './players'
+import { canonicalName, findTeamByName } from './players'
 import { isFullOvers } from './scoring'
 
 // Auto-computed season records — ported verbatim from spartan-league-2.jsx.
@@ -14,11 +14,11 @@ export function computeRecords(data) {
   ;(data.statsImports || []).forEach((batch) => {
     ;(batch.batting || []).forEach((r) => {
       if (r.highest_run != null && (highestScore == null || r.highest_run > highestScore.value)) {
-        highestScore = { value: r.highest_run, name: r.name, team: findTeam(r.team_name), label: batch.label }
+        highestScore = { value: r.highest_run, name: canonicalName(r.name, r.team_name), team: findTeam(r.team_name), label: batch.label }
       }
       if (r.ball_faced != null && r.ball_faced >= 10 && r.total_runs != null) {
         const sr = (r.total_runs / r.ball_faced) * 100
-        if (bestSR == null || sr > bestSR.value) bestSR = { value: sr, name: r.name, team: findTeam(r.team_name), label: batch.label, runs: r.total_runs, balls: r.ball_faced }
+        if (bestSR == null || sr > bestSR.value) bestSR = { value: sr, name: canonicalName(r.name, r.team_name), team: findTeam(r.team_name), label: batch.label, runs: r.total_runs, balls: r.ball_faced }
       }
     })
   })
@@ -29,7 +29,7 @@ export function computeRecords(data) {
     ;(batch.bowling || []).forEach((r) => {
       if (r.total_wickets == null) return
       const better = !bestBowling || r.total_wickets > bestBowling.wickets || (r.total_wickets === bestBowling.wickets && (r.runs_conceded ?? Infinity) < bestBowling.runs)
-      if (better) bestBowling = { wickets: r.total_wickets, runs: r.runs_conceded, name: r.name, team: findTeam(r.team_name), label: batch.label }
+      if (better) bestBowling = { wickets: r.total_wickets, runs: r.runs_conceded, name: canonicalName(r.name, r.team_name), team: findTeam(r.team_name), label: batch.label }
     })
   })
 

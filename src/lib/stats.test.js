@@ -42,3 +42,13 @@ describe('knockout ruling for players in both the Semi-Final and the Final', () 
     expect(stageOf({ label: 'slot 4 - 12th oct' })).toBe('league')
   })
 })
+
+describe('one player under two CricHeroes names', () => {
+  it('adds the fuller name to the same Blue Falcon player', () => {
+    const mvp = (name, total) => ({ label: 'x', mvp: [{ name, team_name: 'BLUE FALCON (SL2)', total }] })
+    const players = buildPlayerIndex({ teams: [], statsImports: [mvp('Ehsan', 70), mvp('Ehsan Ansari', 10)] })
+    expect(players).toHaveLength(1)
+    expect(players[0].name).toBe('Ehsan')
+    expect(players[0].mvp.total).toBe(80)
+  })
+})

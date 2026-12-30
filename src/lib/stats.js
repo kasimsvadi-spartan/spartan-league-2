@@ -1,4 +1,4 @@
-import { findTeamByName, num, playerKey, sum } from './players'
+import { canonicalName, findTeamByName, num, playerKey, sum } from './players'
 
 // Extract only the requested columns at import time, keyed consistently across categories.
 // For batting/bowling we also pull the underlying components (innings, not-outs, balls, runs conceded)
@@ -55,7 +55,7 @@ export function buildPlayerIndex(data, { allSlots = false } = {}) {
   imports.forEach((batch) => {
     const stage = stageOf(batch)
     ;['batting', 'bowling', 'fielding', 'mvp'].forEach((category) => {
-      ;(batch[category] || []).forEach((row) => ensure(row.name, row.team_name)[`${category}Entries`].push({ row, stage }))
+      ;(batch[category] || []).forEach((row) => ensure(canonicalName(row.name, row.team_name), row.team_name)[`${category}Entries`].push({ row, stage }))
     })
   })
   Object.values(idx).forEach((p) => {

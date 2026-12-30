@@ -29,6 +29,15 @@ export function parentTeamOf(teams, name) {
   return teams.find((t) => (t.players || []).some((p) => normName(p.name) === n)) || null
 }
 
+// CricHeroes sometimes lists one person under two names (a fuller profile name in one export),
+// which would split their season into two players. Keyed by "that name|team".
+const NAME_ALIASES = {
+  'ehsan ansari|blue falcon': 'Ehsan', // the Grand Final export
+}
+export function canonicalName(name, teamRaw) {
+  return NAME_ALIASES[normName(name) + '|' + normTeam(teamRaw)] || name
+}
+
 export function playerKey(name, teamRaw) {
   return normName(name) + '|' + normTeam(teamRaw)
 }
