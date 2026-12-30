@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Papa from 'papaparse'
 import { X } from 'lucide-react'
 import { uid } from '../../../lib/uid'
-import { extractRows } from '../../../lib/stats'
+import { extractRows, stageOf } from '../../../lib/stats'
 import { Card } from '../../layout/Card'
 
 export function ImportPanel({ data, persist, onDone }) {
@@ -11,6 +11,9 @@ export function ImportPanel({ data, persist, onDone }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const imports = data.statsImports || []
+  // Sensible default: once the knockouts start, the next import is the Semi-Final, then the Final.
+  const semiPlayed = data.slots.some((s) => s.slotType === 'Semi-Final' && s.matches.some((m) => m.result))
+  const [stage, setStage] = useState(() => (imports.some((b) => stageOf(b) === 'semi') ? 'final' : semiPlayed ? 'semi' : 'league'))
 
   function pick(key, file) { setFiles((f) => ({ ...f, [key]: file || null })) }
 
@@ -18,7 +21,7 @@ export function ImportPanel({ data, persist, onDone }) {
     if (!files.batting && !files.bowling && !files.fielding && !files.mvp) { setErr('Choose at least one file.'); return }
     setBusy(true); setErr('')
     try {
-      const batch = { id: uid('import'), label: label.trim() || `Slot import ${imports.length + 1}`, importedAt: new Date().toISOString(), batting: [], bowling: [], fielding: [], mvp: [] }
+      const batch = { id: uid('import'), label: label.trim() || `Slot import ${imports.length + 1}`, stage, importedAt: new Date().toISOString(), batting: [], bowling: [], fielding: [], mvp: [] }
       for (const key of ['batting', 'bowling', 'fielding', 'mvp']) {
         const file = files[key]
         if (!file) continue
@@ -40,9 +43,15 @@ export function ImportPanel({ data, persist, onDone }) {
 
   return (
     <Card className="mb-4">
-      <p className="text-xs mb-3" style={{ color: 'var(--muted)' }}>Each CricHeroes export covers one slot. Upload it here after every slot and the season totals accumulate — runs, wickets, dismissals and MVP score are summed; average, strike rate and economy are recalculated exactly from the combined innings/balls/runs-conceded across every slot you've imported.</p>
+      <p className="text-xs mb-3" style={{ color: 'var(--muted)' }}>Each CricHeroes export covers one slot. Upload it here after every slot and the season totals accumulate — runs, wickets, dismissals and MVP score are summed; average, strike rate and economy are recalculated exactly from the combined innings/balls/runs-conceded across every slot you've imported. A player in both the Semi-Final and the Final has only the better of the two counted.</p>
       <label className="text-[11px] uppercase tracking-wide block mb-1" style={{ color: 'var(--muted)' }}>Label this import (optional)</label>
       <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Slot 3 — Jul 21" className="field w-full px-2.5 py-1.5 text-sm mb-3" />
+      <label className="text-[11px] uppercase tracking-wide block mb-1" style={{ color: 'var(--muted)' }}>Which stage is this slot?</label>
+      <select value={stage} onChange={(e) => setStage(e.target.value)} className="field w-full px-2.5 py-1.5 text-sm mb-3">
+        <option value="league">League</option>
+        <option value="semi">Semi-Final</option>
+        <option value="final">Final</option>
+      </select>
       {['batting', 'bowling', 'fielding', 'mvp'].map((key) => (
         <div key={key} className="mb-2.5">
           <label className="text-[11px] uppercase tracking-wide capitalize block mb-1" style={{ color: 'var(--muted)' }}>{key} CSV</label>

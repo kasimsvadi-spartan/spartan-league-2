@@ -13,9 +13,38 @@ export function extractRows(rawRows, type) {
   }).filter((r) => r.name && r.name.trim())
 }
 
+// Which part of the season an import belongs to. Chosen on the import screen; imports made
+// before that choice existed are recognised by their label ("semi final - 21st dec").
+export function stageOf(batch) {
+  if (batch.stage) return batch.stage
+  const label = batch.label || ''
+  if (/semi/i.test(label)) return 'semi'
+  if (/final/i.test(label)) return 'final'
+  return 'league'
+}
+
+// League ruling: a player whose team goes through the Semi-Final into the Final would get an
+// extra knockout slot over the top two teams, so only the better of their two counts, judged
+// separately for each category. `better(a, b)` is positive when a beats b.
+const BETTER = {
+  batting: (a, b) => (a.total_runs ?? 0) - (b.total_runs ?? 0) || (b.ball_faced ?? 0) - (a.ball_faced ?? 0),
+  bowling: (a, b) => (a.total_wickets ?? 0) - (b.total_wickets ?? 0) || (b.runs_conceded ?? 0) - (a.runs_conceded ?? 0),
+  fielding: (a, b) => (a.total_dismissal ?? 0) - (b.total_dismissal ?? 0),
+  mvp: (a, b) => (a.total ?? 0) - (b.total ?? 0),
+}
+
+function countedEntries(entries, category) {
+  const league = entries.filter((e) => e.stage === 'league')
+  const knockout = entries.filter((e) => e.stage !== 'league')
+  if (!knockout.some((e) => e.stage === 'semi') || !knockout.some((e) => e.stage === 'final')) return entries.map((e) => e.row)
+  const best = knockout.reduce((a, b) => (BETTER[category](b.row, a.row) > 0 ? b : a))
+  return [...league, best].map((e) => e.row)
+}
+
 // Accumulates every imported slot's batting/bowling/fielding/MVP rows into one row per player,
 // computing season averages/rates exactly from summed components (not by averaging per-slot averages).
-export function buildPlayerIndex(data) {
+// `allSlots: true` skips the knockout ruling above, for actual totals rather than rankings.
+export function buildPlayerIndex(data, { allSlots = false } = {}) {
   const imports = data.statsImports || []
   const idx = {}
   const ensure = (name, teamRaw) => {
@@ -24,10 +53,16 @@ export function buildPlayerIndex(data) {
     return idx[k]
   }
   imports.forEach((batch) => {
-    ;(batch.batting || []).forEach((r) => ensure(r.name, r.team_name).battingEntries.push(r))
-    ;(batch.bowling || []).forEach((r) => ensure(r.name, r.team_name).bowlingEntries.push(r))
-    ;(batch.fielding || []).forEach((r) => ensure(r.name, r.team_name).fieldingEntries.push(r))
-    ;(batch.mvp || []).forEach((r) => ensure(r.name, r.team_name).mvpEntries.push(r))
+    const stage = stageOf(batch)
+    ;['batting', 'bowling', 'fielding', 'mvp'].forEach((category) => {
+      ;(batch[category] || []).forEach((row) => ensure(row.name, row.team_name)[`${category}Entries`].push({ row, stage }))
+    })
+  })
+  Object.values(idx).forEach((p) => {
+    ;['batting', 'bowling', 'fielding', 'mvp'].forEach((category) => {
+      const entries = p[`${category}Entries`]
+      p[`${category}Entries`] = allSlots ? entries.map((e) => e.row) : countedEntries(entries, category)
+    })
   })
 
   return Object.values(idx).map((p) => {

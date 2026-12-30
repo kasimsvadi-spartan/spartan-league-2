@@ -40,8 +40,10 @@ export function TeamModal({ data, row, rank, onClose }) {
   const batters = sortBatting(squad.filter((p) => p.batting))
   const bowlers = sortBowling(squad.filter((p) => p.bowling))
   const mvps = sortMvp(squad.filter((p) => p.mvp))
-  const teamRuns = batters.reduce((s, p) => s + (p.batting.total_runs || 0), 0)
-  const teamWickets = bowlers.reduce((s, p) => s + (p.bowling.total_wickets || 0), 0)
+  // Team totals are what the team actually scored, so both knockout slots count here.
+  const actual = buildPlayerIndex(data, { allSlots: true }).filter((p) => p.team && p.team.id === team.id)
+  const teamRuns = actual.reduce((s, p) => s + (p.batting?.total_runs || 0), 0)
+  const teamWickets = actual.reduce((s, p) => s + (p.bowling?.total_wickets || 0), 0)
 
   return (
     <div className="modal-overlay items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>

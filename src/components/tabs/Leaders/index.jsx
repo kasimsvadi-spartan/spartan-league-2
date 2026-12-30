@@ -41,7 +41,7 @@ export function Leaders({ data, persist, isAdmin }) {
       )}
 
       {imports.length > 0 && !q && (
-        <p className="text-[11px] mb-4" style={{ color: 'var(--muted2)' }}>{imports.length} slot{imports.length === 1 ? '' : 's'} imported · {players.length} players tracked</p>
+        <p className="text-[11px] mb-4" style={{ color: 'var(--muted2)' }}>{imports.length} slot{imports.length === 1 ? '' : 's'} imported · {players.length} players tracked. Players in both the Semi-Final and the Final have only the better of the two counted.</p>
       )}
 
       {!hasAny ? (
